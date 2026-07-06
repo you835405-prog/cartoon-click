@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>卡通互动</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      font-family: sans-serif;
+    }
+
+    .wrap {
+      position: relative;
+      width: min(90vw, 360px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .character {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.2s ease;
+    }
+
+    .hand {
+      position: absolute;
+      left: -30%;
+      top: 45%;
+      width: 42%;
+      opacity: 0;
+      transform: translateX(0) rotate(0deg);
+      pointer-events: none;
+    }
+
+    .hit {
+      animation: slap 0.45s ease-in-out forwards;
+    }
+
+    .hand-hit {
+      animation: handMove 0.45s ease-in-out forwards;
+    }
+
+    .shake {
+      animation: shake 0.35s linear;
+    }
+
+    @keyframes handMove {
+      0%   { opacity: 0; transform: translateX(0) rotate(0deg); }
+      20%  { opacity: 1; transform: translateX(110%) rotate(-10deg); }
+      45%  { opacity: 1; transform: translateX(170%) rotate(0deg); }
+      60%  { opacity: 1; transform: translateX(190%) rotate(8deg); }
+      100% { opacity: 0; transform: translateX(220%) rotate(10deg); }
+    }
+
+    @keyframes slap {
+      0%   { transform: translateX(0) rotate(0deg) scale(1); }
+      20%  { transform: translateX(4px) rotate(2deg) scale(1.02); }
+      40%  { transform: translateX(-6px) rotate(-4deg) scale(0.98); }
+      60%  { transform: translateX(10px) rotate(5deg) scale(1.03); }
+      100% { transform: translateX(0) rotate(0deg) scale(1); }
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-2deg); }
+      40% { transform: translate(4px, -2px) rotate(2deg); }
+      60% { transform: translate(-3px, 1px) rotate(-1deg); }
+      80% { transform: translate(3px, 0px) rotate(1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .hint {
+      position: absolute;
+      bottom: -18%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #666;
+      font-size: 14px;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <img id="character" class="character" src="sleep.png" alt="character" />
+    <img id="hand" class="hand" src="hand.png" alt="hand" />
+    <div class="hint">点击人物</div>
+  </div>
+
+  <script>
+    const character = document.getElementById('character');
+    const hand = document.getElementById('hand');
+    const wrap = document.getElementById('wrap');
+
+    let state = 'sleep';
+    let locked = false;
+
+    wrap.addEventListener('click', () => {
+      if (locked) return;
+      locked = true;
+
+      if (state === 'sleep') {
+        // 扇一下 + 惊醒
+        hand.classList.remove('hand-hit');
+        character.classList.remove('shake');
+
+        // 先播放手扇过来的效果
+        hand.style.opacity = '1';
+        hand.classList.add('hand-hit');
+        character.classList.add('hit');
+        character.classList.add('shake');
+
+        setTimeout(() => {
+          character.src = 'like.png';
+          state = 'like';
+        }, 450);
+
+        setTimeout(() => {
+          hand.classList.remove('hand-hit');
+          hand.style.opacity = '0';
+          character.classList.remove('hit');
+          character.classList.remove('shake');
+          locked = false;
+        }, 700);
+      } else if (state === 'like') {
+        // 再点一次回到睡着
+        character.src = 'sleep.png';
+        state = 'sleep';
+        locked = false;
+      }
+    });
+  </script>
+</body>
+</html>
